@@ -14,7 +14,7 @@ export default function LoginScreen({ navigation }) {
       setLoading(true);
       const res = await api.post("/auth/login", { email, password });
       await SecureStore.setItemAsync("token", res.data.token);
-      navigation.replace("Profile");
+      navigation.replace("Home");
     } catch (err) {
       Alert.alert("Login failed", err.response?.data?.message || "Network error");
     } finally {

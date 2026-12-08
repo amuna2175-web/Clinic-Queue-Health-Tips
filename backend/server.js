@@ -5,6 +5,7 @@ const connectDB = require("./config/db");
 
 // Import Routes
 const authRoutes = require("./routes/authRoutes");
+const queueRoutes = require("./routes/queueRoutes");
 
 dotenv.config();
 
@@ -19,11 +20,12 @@ app.get("/", (req, res) => {
   res.send("Clinic Queue API is Running Successfully!");
 });
 
-// Authentication Routes
+// API Routes
 app.use("/api/auth", authRoutes);
+app.use("/api/queues", queueRoutes);
 
 // Start Server
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 3000;
 
 const startServer = async () => {
   await connectDB();
