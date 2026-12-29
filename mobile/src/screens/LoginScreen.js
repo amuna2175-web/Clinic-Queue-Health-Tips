@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { View, Text, TextInput, TouchableOpacity, Alert, ActivityIndicator } from "react-native";
+import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert } from "react-native";
 import * as SecureStore from "expo-secure-store";
 import api from "../api";
 
@@ -17,21 +17,49 @@ export default function LoginScreen({ navigation }) {
       navigation.replace("Home");
     } catch (err) {
       Alert.alert("Login failed", err.response?.data?.message || "Network error");
-    } finally { setLoading(false); }
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
-    <View className="flex-1 justify-center bg-blue-50 px-6">
-      <Text className="text-center text-4xl font-bold text-blue-800">Clinic Queue</Text>
-      <Text className="mb-8 mt-2 text-center text-base text-slate-600">Sign in to continue</Text>
-      <TextInput className="mb-3 rounded-xl border border-slate-200 bg-white p-4 text-base" placeholder="Email" autoCapitalize="none" keyboardType="email-address" value={email} onChangeText={setEmail} />
-      <TextInput className="mb-4 rounded-xl border border-slate-200 bg-white p-4 text-base" placeholder="Password" secureTextEntry value={password} onChangeText={setPassword} />
-      <TouchableOpacity className="items-center rounded-xl bg-blue-700 p-4" onPress={handleLogin} disabled={loading}>
-        {loading ? <ActivityIndicator color="#fff" /> : <Text className="text-base font-bold text-white">Login</Text>}
+    <View style={styles.container}>
+      <Text style={styles.title}>Clinic Queue</Text>
+      <Text style={styles.subtitle}>Sign in to continue</Text>
+
+      <TextInput
+        style={styles.input}
+        placeholder="Email"
+        autoCapitalize="none"
+        keyboardType="email-address"
+        value={email}
+        onChangeText={setEmail}
+      />
+      <TextInput
+        style={styles.input}
+        placeholder="Password"
+        secureTextEntry
+        value={password}
+        onChangeText={setPassword}
+      />
+
+      <TouchableOpacity style={styles.button} onPress={handleLogin} disabled={loading}>
+        <Text style={styles.buttonText}>{loading ? "Please wait..." : "Login"}</Text>
       </TouchableOpacity>
-      <TouchableOpacity className="mt-5" onPress={() => navigation.navigate("Register")}>
-        <Text className="text-center font-semibold text-blue-700">Don't have an account? Register</Text>
+
+      <TouchableOpacity onPress={() => navigation.navigate("Register")}>
+        <Text style={styles.link}>Don't have an account? Register</Text>
       </TouchableOpacity>
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  container: { flex: 1, justifyContent: "center", padding: 24, backgroundColor: "#f0f7ff" },
+  title: { fontSize: 32, fontWeight: "bold", color: "#1565c0", textAlign: "center" },
+  subtitle: { textAlign: "center", color: "#555", marginBottom: 24 },
+  input: { backgroundColor: "#fff", borderRadius: 10, padding: 14, marginBottom: 12, borderWidth: 1, borderColor: "#ddd" },
+  button: { backgroundColor: "#1565c0", padding: 15, borderRadius: 10, alignItems: "center", marginTop: 4 },
+  buttonText: { color: "#fff", fontWeight: "bold", fontSize: 16 },
+  link: { textAlign: "center", color: "#1565c0", marginTop: 18 }
+});

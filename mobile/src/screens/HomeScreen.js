@@ -1,10 +1,10 @@
-
 import React, { useState, useCallback } from "react";
 import {
   View,
   Text,
   ScrollView,
   TouchableOpacity,
+  StyleSheet,
   StatusBar,
   Alert,
   Modal,
@@ -12,19 +12,19 @@ import {
   ActivityIndicator,
 } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
-import { Ionicons } from "@expo/vector-icons";
 import api from "../api";
 
 export default function HomeScreen({ navigation }) {
   const [queues, setQueues] = useState([]);
-  const [tips, setTips] = useState([]);
   const [loading, setLoading] = useState(false);
   const [modalVisible, setModalVisible] = useState(false);
+
   const [department, setDepartment] = useState("");
   const [appointmentDate, setAppointmentDate] = useState("");
   const [reason, setReason] = useState("");
   const [editingId, setEditingId] = useState(null);
 
+  // Get Patient Queues
   const fetchQueues = async () => {
     try {
       setLoading(true);
@@ -46,14 +46,7 @@ export default function HomeScreen({ navigation }) {
     }, [])
   );
 
-  useFocusEffect(
-    useCallback(() => {
-      api.get("/health-tips")
-        .then((res) => setTips(res.data.tips || []))
-        .catch(() => {});
-    }, [])
-  );
-
+  // Open Booking Form
   const openBooking = () => {
     setEditingId(null);
     setDepartment("");
@@ -62,48 +55,40 @@ export default function HomeScreen({ navigation }) {
     setModalVisible(true);
   };
 
+  // Create or Update Queue
   const saveQueue = async () => {
-    if (!department.trim() || !appointmentDate.trim()) {
-      return Alert.alert(
-        "Missing Information",
-        "Please enter department and appointment date."
-      );
+    if (!department || !appointmentDate) {
+      return Alert.alert("Error", "Please fill department and date");
     }
 
-    const datePattern = /^\d{4}-\d{2}-\d{2}$/;
+    const selectedDate = new Date(
+      `${appointmentDate}T09:00:00`
+    );
 
-    if (!datePattern.test(appointmentDate)) {
-      return Alert.alert("Invalid Date", "Use YYYY-MM-DD format.");
-    }
-
-    const selectedDate = new Date(`${appointmentDate}T09:00:00`);
-
-    if (
-      Number.isNaN(selectedDate.getTime()) ||
-      selectedDate.toISOString().slice(0, 10) !== appointmentDate
-    ) {
-      return Alert.alert("Invalid Date", "Please enter a valid date.");
+    if (Number.isNaN(selectedDate.getTime())) {
+      return Alert.alert("Error", "Enter date as YYYY-MM-DD");
     }
 
     try {
       setLoading(true);
 
       const queueData = {
-        department: department.trim(),
+        department,
         appointmentDate: selectedDate.toISOString(),
-        reason: reason.trim(),
+        reason,
       };
 
       if (editingId) {
         await api.put(`/queues/${editingId}`, queueData);
-        Alert.alert("Success", "Queue updated successfully!");
+        Alert.alert("Success", "Queue updated successfully");
       } else {
         await api.post("/queues", queueData);
-        Alert.alert("Success", "Queue booked successfully!");
+        Alert.alert("Success", "Queue booked successfully");
       }
 
       setModalVisible(false);
       setEditingId(null);
+
       setDepartment("");
       setAppointmentDate("");
       setReason("");
@@ -119,16 +104,20 @@ export default function HomeScreen({ navigation }) {
     }
   };
 
+  // Edit Queue
   const editQueue = (queue) => {
     setEditingId(queue._id);
     setDepartment(queue.department);
+
     setAppointmentDate(
       new Date(queue.appointmentDate).toISOString().slice(0, 10)
     );
+
     setReason(queue.reason || "");
     setModalVisible(true);
   };
 
+  // Cancel Queue
   const cancelQueue = (id) => {
     Alert.alert(
       "Cancel Booking",
@@ -141,7 +130,7 @@ export default function HomeScreen({ navigation }) {
           onPress: async () => {
             try {
               await api.delete(`/queues/${id}`);
-              Alert.alert("Success", "Queue cancelled successfully!");
+              Alert.alert("Success", "Queue cancelled successfully");
               fetchQueues();
             } catch (error) {
               Alert.alert(
@@ -156,311 +145,164 @@ export default function HomeScreen({ navigation }) {
   };
 
   const openPage = (page) => {
-    if (page === "Profile") navigation.navigate("Profile");
-    else if (page === "Book a Queue") openBooking();
-    else if (page === "Queue Status") navigation.navigate("Queue");
-    else if (page === "Health Tips") navigation.navigate("HealthTips");
-    else Alert.alert(page, `${page} page will be available soon.`);
-  };
-
-  const getStatusColor = (status) => {
-    if (status === "Completed") return "bg-green-100 text-green-700";
-    if (status === "Cancelled") return "bg-red-100 text-red-700";
-    return "bg-blue-100 text-blue-700";
+    if (page === "Profile") {
+      navigation.navigate("Profile");
+    } else if (page === "Book a Queue") {
+      openBooking();
+    } else if (page === "Queue Status") {
+      fetchQueues();
+    } else {
+      Alert.alert(page, `${page} page will be available soon.`);
+    }
   };
 
   return (
-    <View className="flex-1 bg-slate-50">
-      <StatusBar backgroundColor="#F8FAFC" barStyle="dark-content" />
+    <View style={styles.container}>
+      <StatusBar backgroundColor="#EAF4FF" barStyle="dark-content" />
 
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 20 }}
-      >
+      <ScrollView showsVerticalScrollIndicator={false}>
         {/* Header */}
-        <View className="flex-row items-center justify-between px-5 pb-5 pt-8">
-          <View>
-            <Text className="text-2xl font-extrabold text-blue-950">
-              Clinic Queue
-            </Text>
-            <Text className="mt-1 text-sm text-slate-500">
+        <View style={styles.header}>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.logoTitle}>Clinic Queue</Text>
+            <Text style={styles.logoSubtitle}>
               Health Care Made Easy
             </Text>
           </View>
 
-          <TouchableOpacity
-            className="h-12 w-12 items-center justify-center rounded-full bg-white"
-            onPress={() => Alert.alert("Notifications", "No new notifications.")}
-          >
-            <Ionicons name="notifications-outline" size={25} color="#1D4ED8" />
-          </TouchableOpacity>
+          <Text style={styles.bell}>🔔</Text>
         </View>
 
         {/* Welcome Banner */}
-        <View className="mx-4 mb-6 overflow-hidden rounded-3xl bg-blue-700 p-5">
-          <View className="flex-row items-center justify-between">
-            <View className="flex-1">
-              <Text className="text-sm font-semibold text-blue-100">
-                WELCOME TO CLINIC QUEUE
-              </Text>
-
-              <Text className="mt-3 text-2xl font-extrabold text-white">
-                Your Health{"\n"}Matters!
-              </Text>
-
-              <Text className="mt-2 text-sm text-blue-100">
-                Book your appointment easily.
-              </Text>
-
-              <TouchableOpacity
-                className="mt-5 self-start rounded-xl bg-white px-5 py-3"
-                onPress={openBooking}
-              >
-                <Text className="font-bold text-blue-700">
-                  Book Appointment
-                </Text>
-              </TouchableOpacity>
-            </View>
-
-            <View className="ml-2 h-24 w-24 items-center justify-center rounded-full bg-blue-600">
-              <Ionicons name="medkit" size={60} color="white" />
-            </View>
+        <View style={styles.banner}>
+          <View>
+            <Text style={styles.welcome}>Welcome!</Text>
+            <Text style={styles.name}>Your Health Matters</Text>
+            <Text style={styles.tagline}>
+              Your health is our priority
+            </Text>
           </View>
-        </View>
-
-        {/* Section Title */}
-        <View className="mb-3 px-5">
-          <Text className="text-lg font-extrabold text-blue-950">
-            Quick Services
-          </Text>
-          <Text className="mt-1 text-sm text-slate-500">
-            What would you like to do today?
-          </Text>
+          <Text style={styles.hospital}>🏥</Text>
         </View>
 
         {/* Feature Cards */}
-        <View className="mx-4 mb-6 flex-row flex-wrap justify-between">
-          <FeatureCard
-            icon="calendar"
+        <View style={styles.grid}>
+          <Card
+            icon="📅"
             title="Book a Queue"
             subtitle="Reserve your turn"
-            color="#2563EB"
-            background="#DBEAFE"
-            onPress={openBooking}
+            color="#DFECFF"
+            onPress={() => openPage("Book a Queue")}
           />
 
-          <FeatureCard
-            icon="clipboard"
-            title="Queue Status"
+          <Card
+            icon="📋"
+            title="My Queue Status"
             subtitle="Check your position"
-            color="#059669"
-            background="#D1FAE5"
+            color="#FFFFFF"
             onPress={() => openPage("Queue Status")}
           />
 
-          <FeatureCard
-            icon="bulb"
+          <Card
+            icon="💡"
             title="Health Tips"
-            subtitle="Stay healthy"
-            color="#D97706"
-            background="#FEF3C7"
+            subtitle="Stay healthy always"
+            color="#FFFFFF"
             onPress={() => openPage("Health Tips")}
           />
 
-          <FeatureCard
-            icon="pulse"
+          <Card
+            icon="🩺"
             title="Our Services"
             subtitle="View services"
-            color="#7C3AED"
-            background="#EDE9FE"
+            color="#DFECFF"
             onPress={() => openPage("Our Services")}
           />
         </View>
 
-        {/* Queue Status */}
-        <View className="mx-4 mb-6 overflow-hidden rounded-2xl bg-white">
-          <View className="flex-row items-center justify-between bg-blue-700 p-4">
-            <View className="flex-row items-center">
-              <Ionicons name="people" size={22} color="white" />
-              <Text className="ml-2 text-lg font-bold text-white">
-                My Queue Status
-              </Text>
-            </View>
-
-            <TouchableOpacity
-              onPress={() => openPage("Queue Status")}
-            >
-              <Text className="text-sm font-bold text-blue-100">
-                View All
-              </Text>
-            </TouchableOpacity>
+        {/* Queue Section */}
+        <View style={styles.queueBox}>
+          <View style={styles.queueHeader}>
+            <Text style={styles.queueHeaderText}>
+              👥 My Queue Status
+            </Text>
           </View>
 
           {loading ? (
             <ActivityIndicator
               size="large"
-              color="#2563EB"
-              className="m-8"
+              color="#0860C5"
+              style={{ margin: 25 }}
             />
           ) : queues.length === 0 ? (
-            <View className="items-center px-5 py-9">
-              <Ionicons
-                name="calendar-outline"
-                size={45}
-                color="#94A3B8"
-              />
-              <Text className="mt-3 text-base font-bold text-slate-700">
-                No Active Bookings
-              </Text>
-              <Text className="mt-1 text-center text-sm text-slate-500">
-                You have not booked a queue yet.
-              </Text>
-
-              <TouchableOpacity
-                className="mt-4 rounded-xl bg-blue-700 px-5 py-3"
-                onPress={openBooking}
-              >
-                <Text className="font-bold text-white">
-                  Book Now
-                </Text>
-              </TouchableOpacity>
-            </View>
+            <Text style={styles.emptyText}>
+              You have no active bookings.
+            </Text>
           ) : (
             queues.map((queue) => (
-              <View
-                key={queue._id}
-                className="border-b border-slate-100 p-4"
-              >
-                <View className="flex-row items-center justify-between">
-                  <View>
-                    <Text className="text-xs font-semibold text-slate-500">
-                      QUEUE NUMBER
-                    </Text>
-                    <Text className="mt-1 text-2xl font-extrabold text-blue-700">
-                      {queue.queueNumber}
-                    </Text>
-                  </View>
+              <View key={queue._id} style={styles.queueItem}>
+                <Text style={styles.queueNumber}>
+                  {queue.queueNumber}
+                </Text>
 
-                  <View
-                    className={`rounded-full px-3 py-2 ${getStatusColor(queue.status).split(" ")[0]}`}
-                  >
-                    <Text className="text-xs font-bold text-blue-700">
-                      {queue.status}
-                    </Text>
-                  </View>
-                </View>
-
-                <Text className="mt-3 text-base font-bold text-blue-950">
+                <Text style={styles.department}>
                   {queue.department}
                 </Text>
 
-                <View className="mt-2 flex-row items-center">
-                  <Ionicons
-                    name="calendar-outline"
-                    size={17}
-                    color="#64748B"
-                  />
-                  <Text className="ml-2 text-sm text-slate-500">
-                    {new Date(queue.appointmentDate).toLocaleDateString()}
-                  </Text>
+                <Text style={styles.smallText}>
+                  Date:{" "}
+                  {new Date(queue.appointmentDate).toLocaleDateString()}
+                </Text>
+
+                <Text style={styles.status}>
+                  Status: {queue.status}
+                </Text>
+
+                <View style={styles.actions}>
+                  {queue.status !== "Completed" &&
+                    queue.status !== "Cancelled" && (
+                      <>
+                        <TouchableOpacity
+                          style={styles.editButton}
+                          onPress={() => editQueue(queue)}
+                        >
+                          <Text style={styles.actionText}>Update</Text>
+                        </TouchableOpacity>
+
+                        <TouchableOpacity
+                          style={styles.cancelButton}
+                          onPress={() => cancelQueue(queue._id)}
+                        >
+                          <Text style={styles.actionText}>Cancel</Text>
+                        </TouchableOpacity>
+                      </>
+                    )}
                 </View>
-
-                {queue.status !== "Completed" &&
-                  queue.status !== "Cancelled" && (
-                    <View className="mt-4 flex-row">
-                      <TouchableOpacity
-                        className="mr-3 flex-1 flex-row items-center justify-center rounded-xl bg-blue-700 py-3"
-                        onPress={() => editQueue(queue)}
-                      >
-                        <Ionicons
-                          name="create-outline"
-                          size={18}
-                          color="white"
-                        />
-                        <Text className="ml-2 font-bold text-white">
-                          Update
-                        </Text>
-                      </TouchableOpacity>
-
-                      <TouchableOpacity
-                        className="flex-1 flex-row items-center justify-center rounded-xl bg-red-50 py-3"
-                        onPress={() => cancelQueue(queue._id)}
-                      >
-                        <Ionicons
-                          name="trash-outline"
-                          size={18}
-                          color="#DC2626"
-                        />
-                        <Text className="ml-2 font-bold text-red-600">
-                          Cancel
-                        </Text>
-                      </TouchableOpacity>
-                    </View>
-                  )}
               </View>
             ))
           )}
         </View>
 
         {/* Health Tips */}
-        <View className="mb-4 flex-row items-center justify-between px-5">
-          <View>
-            <Text className="text-lg font-extrabold text-blue-950">
-              Health Tips
-            </Text>
-            <Text className="mt-1 text-sm text-slate-500">
-              Tips for a healthier life
-            </Text>
-          </View>
-
-          <Ionicons name="heart" size={26} color="#2563EB" />
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>📢 Health Tips</Text>
         </View>
 
-        {tips.length === 0 ? (
-          <View className="mx-4 mb-5 items-center rounded-2xl bg-white p-6">
-            <Ionicons
-              name="information-circle-outline"
-              size={35}
-              color="#94A3B8"
-            />
-            <Text className="mt-2 text-sm text-slate-500">
-              No health tips available yet.
+        <View style={styles.tipCard}>
+          <View style={styles.tipImage}>
+            <Text style={{ fontSize: 55 }}>🍎</Text>
+            <Text style={{ fontSize: 35 }}>🥛🍊</Text>
+          </View>
+
+          <View style={styles.tipContent}>
+            <Text style={styles.tipTitle}>Drink Enough Water</Text>
+            <Text style={styles.tipDescription}>
+              Water helps your body function well and keeps you healthy.
             </Text>
           </View>
-        ) : (
-          tips.map((tip) => (
-            <View
-              key={tip._id}
-              className="mx-4 mb-3 flex-row items-center rounded-2xl bg-white p-3"
-            >
-              <View className="h-20 w-20 items-center justify-center rounded-xl bg-green-50">
-                <Ionicons
-                  name={
-                    tip.category === "Exercise"
-                      ? "walk"
-                      : tip.category === "Hygiene"
-                      ? "water"
-                      : "nutrition"
-                  }
-                  size={40}
-                  color="#15803D"
-                />
-              </View>
+        </View>
 
-              <View className="flex-1 pl-3">
-                <Text className="text-base font-bold text-blue-950">
-                  {tip.title}
-                </Text>
-
-                <Text className="mt-1 text-sm leading-5 text-slate-500">
-                  {tip.content}
-                </Text>
-              </View>
-            </View>
-          ))
-        )}
-
-        <View className="h-5" />
+        <View style={{ height: 25 }} />
       </ScrollView>
 
       {/* Booking Modal */}
@@ -470,185 +312,284 @@ export default function HomeScreen({ navigation }) {
         transparent
         onRequestClose={() => setModalVisible(false)}
       >
-        <View className="flex-1 justify-center bg-black/50 px-5">
-          <View className="rounded-3xl bg-white p-6">
-            <View className="mb-5 items-center">
-              <View className="mb-3 h-14 w-14 items-center justify-center rounded-full bg-blue-100">
-                <Ionicons
-                  name="calendar"
-                  size={28}
-                  color="#2563EB"
-                />
-              </View>
-
-              <Text className="text-2xl font-extrabold text-blue-950">
-                {editingId ? "Update Queue" : "Book a Queue"}
-              </Text>
-
-              <Text className="mt-1 text-sm text-slate-500">
-                Enter your appointment details
-              </Text>
-            </View>
-
-            <Text className="mb-2 font-bold text-slate-700">
-              Department
+        <View style={styles.modalBackground}>
+          <View style={styles.modalBox}>
+            <Text style={styles.modalTitle}>
+              {editingId ? "Update Queue" : "Book a Queue"}
             </Text>
 
             <TextInput
-              className="mb-4 rounded-xl border border-slate-200 bg-slate-50 p-4 text-slate-800"
-              placeholder="e.g. General Medicine"
-              placeholderTextColor="#94A3B8"
+              style={styles.input}
+              placeholder="Department (e.g. General Medicine)"
               value={department}
               onChangeText={setDepartment}
             />
 
-            <Text className="mb-2 font-bold text-slate-700">
-              Appointment Date
-            </Text>
-
             <TextInput
-              className="mb-4 rounded-xl border border-slate-200 bg-slate-50 p-4 text-slate-800"
-              placeholder="YYYY-MM-DD"
-              placeholderTextColor="#94A3B8"
+              style={styles.input}
+              placeholder="Appointment Date (YYYY-MM-DD)"
               value={appointmentDate}
               onChangeText={setAppointmentDate}
             />
 
-            <Text className="mb-2 font-bold text-slate-700">
-              Reason for Appointment
-            </Text>
-
             <TextInput
-              className="mb-5 h-24 rounded-xl border border-slate-200 bg-slate-50 p-4 text-slate-800"
-              placeholder="Enter your reason..."
-              placeholderTextColor="#94A3B8"
+              style={[styles.input, styles.reasonInput]}
+              placeholder="Reason for appointment"
               value={reason}
               onChangeText={setReason}
               multiline
-              textAlignVertical="top"
             />
 
             <TouchableOpacity
-              className="rounded-xl bg-blue-700 p-4"
+              style={styles.saveButton}
               onPress={saveQueue}
               disabled={loading}
             >
-              <Text className="text-center font-bold text-white">
-                {loading
-                  ? "Please wait..."
-                  : editingId
-                  ? "Update Queue"
-                  : "Confirm Booking"}
+              <Text style={styles.actionText}>
+                {loading ? "Please wait..." : editingId ? "Update Queue" : "Book Queue"}
               </Text>
             </TouchableOpacity>
 
             <TouchableOpacity
-              className="mt-3 rounded-xl bg-slate-100 p-4"
+              style={styles.closeButton}
               onPress={() => setModalVisible(false)}
             >
-              <Text className="text-center font-bold text-slate-600">
-                Close
-              </Text>
+              <Text style={styles.closeText}>Close</Text>
             </TouchableOpacity>
           </View>
         </View>
       </Modal>
 
       {/* Bottom Navigation */}
-      <View className="h-[72px] flex-row items-center justify-around border-t border-slate-200 bg-white">
-        <NavItem
-          icon="home"
-          label="Home"
-          active
-        />
+      <View style={styles.bottomNav}>
+        <TouchableOpacity style={styles.navItem}>
+          <Text style={styles.navIcon}>🏠</Text>
+          <Text style={styles.activeNav}>Home</Text>
+        </TouchableOpacity>
 
-        <NavItem
-          icon="calendar"
-          label="Queue"
+        <TouchableOpacity
+          style={styles.navItem}
           onPress={() => openPage("Queue Status")}
-        />
+        >
+          <Text style={styles.navIcon}>📅</Text>
+          <Text style={styles.navText}>Queue</Text>
+        </TouchableOpacity>
 
-        <NavItem
-          icon="heart"
-          label="Health"
-          onPress={() => openPage("Health Tips")}
-        />
+        <TouchableOpacity
+          style={styles.navItem}
+          onPress={() => openPage("Health")}
+        >
+          <Text style={styles.navIcon}>💙</Text>
+          <Text style={styles.navText}>Health</Text>
+        </TouchableOpacity>
 
-        <NavItem
-          icon="person"
-          label="Profile"
+        <TouchableOpacity
+          style={styles.navItem}
           onPress={() => openPage("Profile")}
-        />
+        >
+          <Text style={styles.navIcon}>👤</Text>
+          <Text style={styles.navText}>Profile</Text>
+        </TouchableOpacity>
       </View>
     </View>
   );
 }
 
 // Feature Card
-function FeatureCard({
-  icon,
-  title,
-  subtitle,
-  color,
-  background,
-  onPress,
-}) {
-  return (
-    <TouchableOpacity
-      className="mb-3 w-[48%] rounded-2xl bg-white p-4"
-      style={{ elevation: 3 }}
-      activeOpacity={0.8}
-      onPress={onPress}
-    >
-      <View
-        className="mb-3 h-12 w-12 items-center justify-center rounded-xl"
-        style={{ backgroundColor: background }}
-      >
-        <Ionicons name={icon} size={27} color={color} />
-      </View>
+const Card = ({ icon, title, subtitle, color, onPress }) => (
+  <TouchableOpacity
+    style={[styles.card, { backgroundColor: color }]}
+    onPress={onPress}
+  >
+    <Text style={styles.cardIcon}>{icon}</Text>
+    <Text style={styles.cardTitle}>{title}</Text>
+    <Text style={styles.cardSubtitle}>{subtitle}</Text>
+    <Text style={styles.arrow}>›</Text>
+  </TouchableOpacity>
+);
 
-      <Text className="text-base font-extrabold text-blue-950">
-        {title}
-      </Text>
+// Styles
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: "#F0F7FF" },
 
-      <Text className="mt-1 text-xs text-slate-500">
-        {subtitle}
-      </Text>
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    padding: 18,
+    paddingTop: 25,
+  },
 
-      <View className="absolute right-3 top-4">
-        <Ionicons
-          name="chevron-forward"
-          size={18}
-          color={color}
-        />
-      </View>
-    </TouchableOpacity>
-  );
-}
+  logoTitle: { fontSize: 23, fontWeight: "bold", color: "#071B50" },
+  logoSubtitle: { color: "#394A65", fontSize: 13 },
+  bell: { fontSize: 27 },
 
-// Bottom Navigation Item
-function NavItem({ icon, label, active, onPress }) {
-  return (
-    <TouchableOpacity
-      className="flex-1 items-center justify-center"
-      onPress={onPress}
-      activeOpacity={0.7}
-    >
-      <Ionicons
-        name={active ? icon : `${icon}-outline`}
-        size={24}
-        color={active ? "#2563EB" : "#64748B"}
-      />
+  banner: {
+    marginHorizontal: 18,
+    marginBottom: 20,
+    padding: 18,
+    minHeight: 155,
+    backgroundColor: "#D7E9FF",
+    borderRadius: 20,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
 
-      <Text
-        className={`mt-1 text-xs ${
-          active
-            ? "font-extrabold text-blue-700"
-            : "font-medium text-slate-500"
-        }`}
-      >
-        {label}
-      </Text>
-    </TouchableOpacity>
-  );
-}
+  welcome: { fontSize: 23, fontWeight: "bold", color: "#071B50" },
+  name: { fontSize: 24, fontWeight: "bold", color: "#0757B8", marginVertical: 5 },
+  tagline: { fontSize: 14, color: "#44546A" },
+  hospital: { fontSize: 55 },
+
+  grid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+    marginHorizontal: 18,
+  },
+
+  card: {
+    width: "48%",
+    height: 145,
+    borderRadius: 18,
+    padding: 14,
+    marginBottom: 14,
+    elevation: 2,
+  },
+
+  cardIcon: { fontSize: 30, marginBottom: 8 },
+  cardTitle: { fontSize: 16, fontWeight: "bold", color: "#071B50" },
+  cardSubtitle: { fontSize: 12, color: "#44546A", marginTop: 4 },
+  arrow: { position: "absolute", right: 14, top: 14, fontSize: 25, color: "#0757B8" },
+
+  queueBox: {
+    marginHorizontal: 18,
+    backgroundColor: "white",
+    borderRadius: 18,
+    overflow: "hidden",
+    elevation: 3,
+    marginBottom: 22,
+  },
+
+  queueHeader: { backgroundColor: "#0860C5", padding: 14 },
+  queueHeaderText: { fontSize: 17, fontWeight: "bold", color: "white" },
+  emptyText: { textAlign: "center", padding: 25, color: "#555" },
+
+  queueItem: {
+    padding: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: "#E5EAF0",
+  },
+
+  queueNumber: { fontSize: 25, fontWeight: "bold", color: "#0860C5" },
+  department: { fontSize: 16, fontWeight: "bold", color: "#071B50", marginVertical: 5 },
+  smallText: { fontSize: 13, color: "#555" },
+  status: { color: "#0860C5", fontWeight: "bold", marginTop: 7 },
+
+  actions: { flexDirection: "row", marginTop: 12 },
+
+  editButton: {
+    backgroundColor: "#0860C5",
+    padding: 10,
+    borderRadius: 8,
+    marginRight: 10,
+  },
+
+  cancelButton: {
+    backgroundColor: "#D32F2F",
+    padding: 10,
+    borderRadius: 8,
+  },
+
+  actionText: { color: "white", fontWeight: "bold", textAlign: "center" },
+
+  sectionHeader: { marginHorizontal: 20, marginBottom: 14 },
+  sectionTitle: { fontSize: 21, fontWeight: "bold", color: "#071B50" },
+
+  tipCard: {
+    flexDirection: "row",
+    backgroundColor: "white",
+    marginHorizontal: 18,
+    borderRadius: 18,
+    padding: 12,
+    alignItems: "center",
+    elevation: 2,
+  },
+
+  tipImage: {
+    width: 115,
+    height: 105,
+    backgroundColor: "#E2F1E4",
+    borderRadius: 12,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
+  tipContent: { flex: 1, paddingLeft: 13 },
+  tipTitle: { fontSize: 16, fontWeight: "bold", color: "#071B50" },
+  tipDescription: { fontSize: 13, color: "#444", marginTop: 5 },
+
+  bottomNav: {
+    height: 72,
+    backgroundColor: "white",
+    flexDirection: "row",
+    justifyContent: "space-around",
+    alignItems: "center",
+    borderTopWidth: 1,
+    borderTopColor: "#E5EAF0",
+  },
+
+  navItem: { alignItems: "center", flex: 1 },
+  navIcon: { fontSize: 23 },
+  activeNav: { color: "#0757B8", fontWeight: "bold", fontSize: 12 },
+  navText: { color: "#555", fontSize: 12 },
+
+  modalBackground: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.5)",
+    justifyContent: "center",
+    padding: 20,
+  },
+
+  modalBox: {
+    backgroundColor: "white",
+    borderRadius: 18,
+    padding: 20,
+  },
+
+  modalTitle: {
+    fontSize: 22,
+    fontWeight: "bold",
+    color: "#0757B8",
+    textAlign: "center",
+    marginBottom: 20,
+  },
+
+  input: {
+    backgroundColor: "#F0F7FF",
+    borderRadius: 10,
+    padding: 13,
+    marginBottom: 12,
+    borderWidth: 1,
+    borderColor: "#D5E3F3",
+  },
+
+  reasonInput: { height: 80, textAlignVertical: "top" },
+
+  saveButton: {
+    backgroundColor: "#0860C5",
+    padding: 14,
+    borderRadius: 10,
+    marginTop: 5,
+  },
+
+  closeButton: {
+    padding: 12,
+    marginTop: 8,
+  },
+
+  closeText: {
+    textAlign: "center",
+    color: "#555",
+    fontWeight: "bold",
+  },
+});
