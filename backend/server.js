@@ -1,3 +1,5 @@
+const dns = require("dns");
+dns.setServers(["8.8.8.8", "1.1.1.1"]);
 const express = require("express");
 const dotenv = require("dotenv");
 const cors = require("cors");
@@ -10,6 +12,8 @@ const queueRoutes = require("./routes/queueRoutes");
 dotenv.config();
 
 const app = express();
+const queueManagementRoutes = require("./routes/queueManagementRoutes");
+const healthTipRoutes = require("./routes/healthTipRoutes");
 
 // Middleware
 app.use(cors());
@@ -23,6 +27,8 @@ app.get("/", (req, res) => {
 // API Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/queues", queueRoutes);
+app.use("/api/queue-management", queueManagementRoutes);
+app.use("/api/health-tips", healthTipRoutes);
 
 // Start Server
 const PORT = process.env.PORT || 3000;
