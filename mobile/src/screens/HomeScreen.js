@@ -61,7 +61,9 @@ export default function HomeScreen({ navigation }) {
       return Alert.alert("Error", "Please fill department and date");
     }
 
-    const selectedDate = new Date(`${appointmentDate}T09:00:00`);
+    const selectedDate = new Date(
+      `${appointmentDate}T09:00:00`
+    );
 
     if (Number.isNaN(selectedDate.getTime())) {
       return Alert.alert("Error", "Enter date as YYYY-MM-DD");
@@ -156,7 +158,7 @@ export default function HomeScreen({ navigation }) {
 
   return (
     <View style={styles.container}>
-      <StatusBar backgroundColor="#EAF4F2" barStyle="dark-content" />
+      <StatusBar backgroundColor="#EAF4FF" barStyle="dark-content" />
 
       <ScrollView showsVerticalScrollIndicator={false}>
         {/* Header */}
@@ -189,7 +191,7 @@ export default function HomeScreen({ navigation }) {
             icon="📅"
             title="Book a Queue"
             subtitle="Reserve your turn"
-            color="#DCECE8"
+            color="#DFECFF"
             onPress={() => openPage("Book a Queue")}
           />
 
@@ -213,7 +215,7 @@ export default function HomeScreen({ navigation }) {
             icon="🩺"
             title="Our Services"
             subtitle="View services"
-            color="#DCECE8"
+            color="#DFECFF"
             onPress={() => openPage("Our Services")}
           />
         </View>
@@ -229,7 +231,7 @@ export default function HomeScreen({ navigation }) {
           {loading ? (
             <ActivityIndicator
               size="large"
-              color="#236B64"
+              color="#0860C5"
               style={{ margin: 25 }}
             />
           ) : queues.length === 0 ? (
@@ -344,11 +346,7 @@ export default function HomeScreen({ navigation }) {
               disabled={loading}
             >
               <Text style={styles.actionText}>
-                {loading
-                  ? "Please wait..."
-                  : editingId
-                  ? "Update Queue"
-                  : "Book Queue"}
+                {loading ? "Please wait..." : editingId ? "Update Queue" : "Book Queue"}
               </Text>
             </TouchableOpacity>
 
@@ -412,7 +410,7 @@ const Card = ({ icon, title, subtitle, color, onPress }) => (
 
 // Styles
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F4F8F7" },
+  container: { flex: 1, backgroundColor: "#F0F7FF" },
 
   header: {
     flexDirection: "row",
@@ -421,8 +419,8 @@ const styles = StyleSheet.create({
     paddingTop: 25,
   },
 
-  logoTitle: { fontSize: 23, fontWeight: "bold", color: "#164E4A" },
-  logoSubtitle: { color: "#52716D", fontSize: 13 },
+  logoTitle: { fontSize: 23, fontWeight: "bold", color: "#071B50" },
+  logoSubtitle: { color: "#394A65", fontSize: 13 },
   bell: { fontSize: 27 },
 
   banner: {
@@ -430,16 +428,16 @@ const styles = StyleSheet.create({
     marginBottom: 20,
     padding: 18,
     minHeight: 155,
-    backgroundColor: "#DCECE8",
+    backgroundColor: "#D7E9FF",
     borderRadius: 20,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
   },
 
-  welcome: { fontSize: 23, fontWeight: "bold", color: "#164E4A" },
-  name: { fontSize: 24, fontWeight: "bold", color: "#236B64", marginVertical: 5 },
-  tagline: { fontSize: 14, color: "#52716D" },
+  welcome: { fontSize: 23, fontWeight: "bold", color: "#071B50" },
+  name: { fontSize: 24, fontWeight: "bold", color: "#0757B8", marginVertical: 5 },
+  tagline: { fontSize: 14, color: "#44546A" },
   hospital: { fontSize: 55 },
 
   grid: {
@@ -459,9 +457,9 @@ const styles = StyleSheet.create({
   },
 
   cardIcon: { fontSize: 30, marginBottom: 8 },
-  cardTitle: { fontSize: 16, fontWeight: "bold", color: "#164E4A" },
-  cardSubtitle: { fontSize: 12, color: "#52716D", marginTop: 4 },
-  arrow: { position: "absolute", right: 14, top: 14, fontSize: 25, color: "#236B64" },
+  cardTitle: { fontSize: 16, fontWeight: "bold", color: "#071B50" },
+  cardSubtitle: { fontSize: 12, color: "#44546A", marginTop: 4 },
+  arrow: { position: "absolute", right: 14, top: 14, fontSize: 25, color: "#0757B8" },
 
   queueBox: {
     marginHorizontal: 18,
@@ -472,25 +470,25 @@ const styles = StyleSheet.create({
     marginBottom: 22,
   },
 
-  queueHeader: { backgroundColor: "#164E4A", padding: 14 },
+  queueHeader: { backgroundColor: "#0860C5", padding: 14 },
   queueHeaderText: { fontSize: 17, fontWeight: "bold", color: "white" },
-  emptyText: { textAlign: "center", padding: 25, color: "#52716D" },
+  emptyText: { textAlign: "center", padding: 25, color: "#555" },
 
   queueItem: {
     padding: 16,
     borderBottomWidth: 1,
-    borderBottomColor: "#D6E5E1",
+    borderBottomColor: "#E5EAF0",
   },
 
-  queueNumber: { fontSize: 25, fontWeight: "bold", color: "#236B64" },
-  department: { fontSize: 16, fontWeight: "bold", color: "#164E4A", marginVertical: 5 },
-  smallText: { fontSize: 13, color: "#52716D" },
-  status: { color: "#236B64", fontWeight: "bold", marginTop: 7 },
+  queueNumber: { fontSize: 25, fontWeight: "bold", color: "#0860C5" },
+  department: { fontSize: 16, fontWeight: "bold", color: "#071B50", marginVertical: 5 },
+  smallText: { fontSize: 13, color: "#555" },
+  status: { color: "#0860C5", fontWeight: "bold", marginTop: 7 },
 
   actions: { flexDirection: "row", marginTop: 12 },
 
   editButton: {
-    backgroundColor: "#236B64",
+    backgroundColor: "#0860C5",
     padding: 10,
     borderRadius: 8,
     marginRight: 10,
@@ -505,7 +503,7 @@ const styles = StyleSheet.create({
   actionText: { color: "white", fontWeight: "bold", textAlign: "center" },
 
   sectionHeader: { marginHorizontal: 20, marginBottom: 14 },
-  sectionTitle: { fontSize: 21, fontWeight: "bold", color: "#164E4A" },
+  sectionTitle: { fontSize: 21, fontWeight: "bold", color: "#071B50" },
 
   tipCard: {
     flexDirection: "row",
@@ -520,15 +518,15 @@ const styles = StyleSheet.create({
   tipImage: {
     width: 115,
     height: 105,
-    backgroundColor: "#EAF4F2",
+    backgroundColor: "#E2F1E4",
     borderRadius: 12,
     alignItems: "center",
     justifyContent: "center",
   },
 
   tipContent: { flex: 1, paddingLeft: 13 },
-  tipTitle: { fontSize: 16, fontWeight: "bold", color: "#164E4A" },
-  tipDescription: { fontSize: 13, color: "#52716D", marginTop: 5 },
+  tipTitle: { fontSize: 16, fontWeight: "bold", color: "#071B50" },
+  tipDescription: { fontSize: 13, color: "#444", marginTop: 5 },
 
   bottomNav: {
     height: 72,
@@ -537,13 +535,13 @@ const styles = StyleSheet.create({
     justifyContent: "space-around",
     alignItems: "center",
     borderTopWidth: 1,
-    borderTopColor: "#D6E5E1",
+    borderTopColor: "#E5EAF0",
   },
 
   navItem: { alignItems: "center", flex: 1 },
   navIcon: { fontSize: 23 },
-  activeNav: { color: "#164E4A", fontWeight: "bold", fontSize: 12 },
-  navText: { color: "#52716D", fontSize: 12 },
+  activeNav: { color: "#0757B8", fontWeight: "bold", fontSize: 12 },
+  navText: { color: "#555", fontSize: 12 },
 
   modalBackground: {
     flex: 1,
@@ -561,24 +559,24 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 22,
     fontWeight: "bold",
-    color: "#164E4A",
+    color: "#0757B8",
     textAlign: "center",
     marginBottom: 20,
   },
 
   input: {
-    backgroundColor: "#F4F8F7",
+    backgroundColor: "#F0F7FF",
     borderRadius: 10,
     padding: 13,
     marginBottom: 12,
     borderWidth: 1,
-    borderColor: "#D6E5E1",
+    borderColor: "#D5E3F3",
   },
 
   reasonInput: { height: 80, textAlignVertical: "top" },
 
   saveButton: {
-    backgroundColor: "#164E4A",
+    backgroundColor: "#0860C5",
     padding: 14,
     borderRadius: 10,
     marginTop: 5,
@@ -591,7 +589,7 @@ const styles = StyleSheet.create({
 
   closeText: {
     textAlign: "center",
-    color: "#52716D",
+    color: "#555",
     fontWeight: "bold",
   },
 });
